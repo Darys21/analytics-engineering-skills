@@ -64,7 +64,7 @@ Select workflow(s) by intent. Compose rather than replace.
 |----------------------|---------------------|
 | "Why did KPI change?", "What drives revenue?" | business-analysis → data-discovery → statistics |
 | "What data do we have?", "Where is X stored?" | data-discovery → data-quality |
-| "Fix duplicates", "Data is wrong" | diagnose → data-quality → reconciliation |
+| "Fix duplicates", "Data is wrong" | diagnose → data-quality |
 | "Build a model", "Star schema" | data-discovery → data-modeling → analytics-engineering |
 | "ETL/ELT", "Daily pipeline" | analytics-engineering → pipeline → observability |
 | "Write SQL", "Query this" | sql-analysis → data-quality |

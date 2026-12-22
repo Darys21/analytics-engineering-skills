@@ -194,7 +194,7 @@ Example for a SQL template:
 
 ```sql
 -- SQL model template
--- Workflow  : workflows/create_star_sql.md
+-- Workflow  : workflows/sql-analysis.md
 -- Reference : references/sql_style.md, references/sql_cte_patterns.md
 -- Validate  : python scripts/validate_sql.py <this-file> --strict
 -- Placeholders:

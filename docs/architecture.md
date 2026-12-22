@@ -108,13 +108,13 @@ operation — it is consumed by humans maintaining and extending the agent.
 
 Workflows compose horizontally and vertically:
 
-- **Horizontal composition**: an *onboard-source-system* workflow invokes
-  *profile-source-data* → *design-staging-schema* → *create-staging-sql* →
-  *review-staging-sql* → *run-data-quality-checks*. Each of those is its own
-  workflow file; the parent workflow just orders them and passes outputs.
-- **Vertical composition**: workflows nest. A *star-schema-design* workflow
-  might call *dimension-table-design* for each dimension and
-  *fact-table-design* for each fact.
+- **Horizontal composition**: onboarding a new source chains
+  *data-discovery* → *data-quality* → *analytics-engineering* → *review*.
+  Each of those is its own workflow file; the composition just orders them
+  and passes outputs.
+- **Vertical composition**: workflows nest. A *data-modeling* workflow
+  might call *sql-analysis* for each model and *dax-analysis* for each
+  measure on top of it.
 
 A workflow never implements steps by copying them from another workflow.
 Instead it references the other workflow by filename. This way improvements

@@ -48,6 +48,7 @@ analytics-engineering-skills/
 │   ├── validate_tmdl.py
 │   └── quality_check.py
 ├── evals/                  # Evaluation cases + expected outputs (per skill)
+├── examples/               # Executable end-to-end example (rail-operations)
 └── docs/                   # Architecture, workflows reference, contribution guide
     ├── architecture.md
     ├── workflows.md
@@ -108,6 +109,20 @@ py -m pip install -r requirements.txt
 #    quality_check.py.
 py -m pip install pandas pyarrow
 ```
+
+## Executable example
+
+See the skill prove itself end to end on synthetic rail-operations data:
+staging with quarantine, a star schema, KPIs, and an exact
+source-to-mart reconciliation (stdlib only, zero installs).
+
+```bash
+python3 examples/rail-operations/run_example.py
+python3 -m unittest discover -s examples/rail-operations -v
+```
+
+Walkthrough and metric contract:
+[examples/rail-operations/README.md](examples/rail-operations/README.md).
 
 ### Verify Activation
 

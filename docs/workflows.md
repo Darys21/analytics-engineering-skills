@@ -6,29 +6,32 @@ for a job, to understand what inputs are required, and to see how workflows
 compose into larger pipelines.
 
 > New workflows should be added to both this table and to `SKILL.md` so the
-> agent can discover them.
+> agent can discover them. Workflow ideas that are not yet written live in
+> `docs/roadmap-workflows.md`, not as placeholder files in `workflows/`.
 
 ## Workflow Table
 
-| ID / File | Purpose | When to Use | Composes With / Calls | Outputs |
-|---|---|---|---|---|
-| **1. Source Data Onboarding**<br>`workflows/onboard_source_system.md` | Bring a new source system or feed into the warehouse staging layer end to end. | A new data source is identified, extraction credentials are available, and business owner has signed off on freshness/SLA. | `workflows/data-discovery.md`, `design_staging_schema.md`, `workflows/sql-analysis.md`, `review_staging_sql.md`, `run_data_quality_checks.md` | Staging tables (DDL + SQL), data quality report, staging ERD snippet, load schedule entry. |
-| **2. Profile Source Data**<br>`workflows/profile_source_data.md` | Measure structure, completeness, uniqueness, value distribution, and anomalies of a raw or staged dataset. | Before any SQL model is designed; when validating a new external feed; periodically to detect drift. | `scripts/quality_check.py`, `references/iqr_outliers.md`, `references/naming_conventions.md` | Data quality report (JSON + summary), completeness matrix, uniqueness per column, PK candidate list, known-issues tracker. |
-| **3. Design Staging Schema**<br>`workflows/design_staging_schema.md` | Define column names, types, nullability, and audit fields for 1:1 landing zone tables. | Source profile is in hand; before writing staging SQL. | `references/naming_conventions.md`, `references/audit_columns.md`, `templates/tmdl_table_template.tmdl` (if semantic model is part of scope). | Column list (table), staging-ERD, list of type coercions and why. |
-| **4. Create Staging SQL**<br>`workflows/create_staging_sql.md` | Write the transformation SQL that moves source columns into staging schema (cast, rename, add audit fields). | Staging schema is approved by review. | `templates/sql_model_template.sql`, `references/sql_style.md`, `scripts/validate_sql.py` | Stored SQL model per source table. |
-| **5. Review Staging SQL**<br>`workflows/review_staging_sql.md` | Structured pre-merge review of a staging SQL model. | A staging SQL model is submitted for PR. | `scripts/validate_sql.py --strict`, `references/sql_style.md`, `evals/sql_staging_review/` | Review checklist with pass/fail, actionable comments, approval or rejection. |
-| **6. Run Data Quality Checks**<br>`workflows/run_data_quality_checks.md` | Run the `quality_check.py` validator against a model's output and compare to thresholds. | After every staging load; on every PR that changes SQL; on schedule. | `scripts/quality_check.py`, `references/data_quality_thresholds.md` | Quality report JSON, diff vs previous run, alert on threshold breach. |
-| **7. Star Schema Design**<br>`workflows/star_schema_design.md` | Design a star schema: identify facts, dimensions, grains, conformed keys. | Business process is well-understood and source data has landed. | `dimension_table_design.md`, `fact_table_design.md`, `references/slowly_changing_dimensions.md`, `templates/tmdl_table_template.tmdl` | Star schema ERD, list of tables with grains, SCD-type decisions, relationship matrix. |
-| **8. Dimension Table Design**<br>`workflows/dimension_table_design.md` | Design one dimension: keys, attributes, SCD strategy, audit columns. | A dimension is identified by the star schema workflow. | `references/slowly_changing_dimensions.md`, `references/naming_conventions.md`, `templates/sql_model_template.sql` | Per-dimension column list, SQL template populated, TMDL column stub. |
-| **9. Fact Table Design**<br>`workflows/fact_table_design.md` | Design one fact: grain, measures, foreign keys, additivity, degenerate dims. | A fact is identified by the star schema workflow. | `references/fact_additivity.md`, `references/naming_conventions.md`, `templates/sql_model_template.sql` | Per-fact column list, SQL template populated, additivity notes per measure. |
-| **10. Write SQL Model (Star Layer)**<br>`workflows/create_star_sql.md` | Write the SQL that produces a dimension or fact table output. | Dimension/fact design is approved. | `templates/sql_model_template.sql`, `scripts/validate_sql.py --strict`, `references/sql_cte_patterns.md` | Validated SQL model, materialization hint (view vs table/incremental). |
-| **11. Semantic Model — TMDL**<br>`workflows/create_tmdl_model.md` | Create or update TMDL (Tabular Model Definition Language) artifacts for tables, columns, measures, hierarchies, relationships. | Star schema SQL models exist and are validated; semantic layer is in scope. | `scripts/validate_tmdl.py`, `templates/tmdl_table_template.tmdl`, `references/tmdl_relationship_patterns.md` | TMDL files per table, relationship manifest, measure folder layout. |
-| **12. Semantic Model — DAX Measures**<br>`workflows/create_dax_measures.md` | Implement DAX measures on top of a semantic model. | TMDL tables and relationships exist. | `references/dax_patterns.md`, `scripts/validate_dax.py --strict`, `references/dax_calculate_semantics.md` | `.dax` files or embedded expressions, display folder assignments, format strings. |
-| **13. Review DAX Measures**<br>`workflows/review_dax_measures.md` | Structured review of a DAX measure implementation: correctness, performance hints, readability. | A measure is submitted; before merging to the semantic model. | `scripts/validate_dax.py --strict`, `references/dax_patterns.md`, `evals/dax_measure_review/` | Measure scorecard, anti-pattern list, refactor suggestions, approval. |
-| **14. Review TMDL Model**<br>`workflows/review_tmdl_model.md` | Structural review of a TMDL semantic model: attributes, relationships, naming, formats. | TMDL is submitted for merge or deployment. | `scripts/validate_tmdl.py --strict`, `references/tmdl_relationship_patterns.md` | Structural review report, relationship integrity check, naming/format issues. |
-| **15. Impact Analysis (Change)**<br>`workflows/impact_analysis.md` | Before changing a model, identify downstream artifacts affected. | PR proposes changes to a SQL model, TMDL column, or DAX measure. | `evals/impact_analysis/` | Downstream dependency list, affected reports, suggested owners to tag on PR. |
-| **16. Backfill / Re-run**<br>`workflows/backfill.md` | Safely re-process a historical range for an incremental model. | A bug was fixed and historical outputs are wrong; or a new column is added and must be populated historically. | `workflows/data-discovery.md`, `run_data_quality_checks.md` | Backfill window selection, load order, pre/post quality snapshots, runbook. |
-| **17. New Contributor Onboarding**<br>`workflows/new_contributor_onboarding.md` | Walk a new contributor through creating their first workflow or evaluation case. | A new engineer joins the team, or an external contributor opens their first PR. | `CONTRIBUTING.md`, `docs/contribution-guide.md`, `scripts/validate_project.py` | First PR opened, validator passes, reviewer assigned. |
+| File | Purpose |
+|---|---|
+| `workflows/grill.md` | Resolve stakeholder ambiguity before producing any deliverable: decision problem, success metrics, grain, constraints. Mandatory entry point for ambiguous requests. |
+| `workflows/business-analysis.md` | Translate a signed-off GRILL output into a scoped decision problem with KPIs, dimensions, grain, baselines, and actionability thresholds. |
+| `workflows/data-discovery.md` | Explore sources (schema, profiling, lineage, freshness, grain) to build a fact base before modeling or analysis. |
+| `workflows/data-quality.md` | Measurable quality across completeness, uniqueness, validity, consistency, accuracy, timeliness, plus reconciliation between sources. |
+| `workflows/data-modeling.md` | Dimensional modeling: facts, dimensions, grain, SCD strategy, conformed keys, semantic design. |
+| `workflows/analytics-engineering.md` | End-to-end medallion implementation (Bronze → Silver → Gold → Marts) with contracts, tests, CI/CD, observability. |
+| `workflows/sql-analysis.md` | Correct, readable, join-safe, performant SQL across dialects. |
+| `workflows/python-analysis.md` | Production-grade Python data code: structured, tested, reproducible, secrets-safe. |
+| `workflows/dax-analysis.md` | Correct, debuggable, performant DAX for Power BI / Analysis Services / Fabric semantic models. |
+| `workflows/tmdl-analysis.md` | Design, review, and maintain TMDL semantic models: organized, described, source-controlled, deployable. |
+| `workflows/statistics.md` | Rigorous statistical inference for analytics decisions, with explicit causal-inference limits. |
+| `workflows/data-science.md` | Decide whether ML is justified, then produce a validated, interpretable, monitored model. Baselines first. |
+| `workflows/visualization.md` | Translate findings into clear, audience-appropriate visual communication. |
+| `workflows/dashboard-ux.md` | Design a dashboard as a decision interface: hierarchy, Context → KPI → Diagnosis → Detail → Action. |
+| `workflows/pipeline.md` | Design, implement, and operate analytical data pipelines: predictable, observable, recoverable. |
+| `workflows/diagnose.md` | Separate symptoms from root causes in analytical, pipeline, query, measure, or dashboard problems. |
+| `workflows/optimize.md` | Improve performance (time, cost, resources) of SQL, DAX, semantic models, Python, or pipelines against a baseline. |
+| `workflows/review.md` | Audit an analytical deliverable across business, data, logic, engineering, performance, security, UX, and operations. |
+| `workflows/delivery.md` | Controlled delivery: version control, validation gates, deployment, rollback, documentation, handover. |
 
 ## Composing Workflows: Example Pipelines
 
@@ -39,48 +42,41 @@ worth knowing about so that references can be shared.
 ### Pipeline A: Onboard a New Source
 
 ```
-workflows/data-discovery.md
- ├─ workflows/data-discovery.md        ──► quality_check.py + profile report
- ├─ design_staging_schema.md      ──► column list + types
- ├─ workflows/sql-analysis.md         ──► SQL models
- ├─ review_staging_sql.md         ──► validate_sql.py --strict
- └─ run_data_quality_checks.md    ──► quality_check.py vs thresholds
+workflows/data-discovery.md   ──► profile report + lineage
+workflows/data-quality.md     ──► quality baseline + thresholds
+workflows/analytics-engineering.md ──► staging/mart models + contracts
+workflows/review.md           ──► pre-merge review
 ```
 
 ### Pipeline B: Build a Star Schema + Semantic Model
 
 ```
-workflows/data-modeling.md
- ├─ (for each dim) dimension_table_design.md
- │   └─ create_star_sql.md          ──► validate_sql.py --strict
- ├─ (for each fact) fact_table_design.md
- │   └─ create_star_sql.md          ──► validate_sql.py --strict
- ├─ workflows/tmdl-analysis.md            ──► validate_tmdl.py --strict
- ├─ create_dax_measures.md          ──► validate_dax.py --strict
- ├─ review_tmdl_model.md
- ├─ review_dax_measures.md
- └─ run_data_quality_checks.md      ──► quality_check.py on fact outputs
+workflows/grill.md ──► workflows/business-analysis.md
+workflows/data-modeling.md    ──► facts/dimensions, grain, SCD decisions
+workflows/sql-analysis.md     ──► validated model SQL
+workflows/tmdl-analysis.md    ──► semantic model
+workflows/dax-analysis.md     ──► measures
+workflows/data-quality.md     ──► reconciliation source → mart
+workflows/review.md           ──► final audit
 ```
 
 ### Pipeline C: Review a PR Touching the Semantic Layer
 
 ```
-impact_analysis.md
- ├─ review_staging_sql.md / review_star_sql.md
- ├─ review_tmdl_model.md
- └─ review_dax_measures.md
+workflows/review.md
+ ├─ workflows/sql-analysis.md   (model SQL)
+ ├─ workflows/tmdl-analysis.md  (semantic model structure)
+ └─ workflows/dax-analysis.md   (measures)
 ```
 
 ## Adding a New Workflow
 
-1. Copy `templates/workflow_template.md` (if it exists — otherwise create a
-   new file with the sections: **Inputs**, **Steps**, **Validator Gates**,
-   **Outputs**, **Failure Modes**).
-2. Give it a stable, descriptive filename. Do not rename existing IDs.
+1. Copy `templates/workflow_template.md` and fill every mandatory section.
+2. Give it a stable, descriptive kebab-case filename.
 3. Add a row to the table above.
-4. Add a one-line entry to `SKILL.md` so the agent can discover it.
-5. Add at least one evaluation case under `evals/<workflow-id>/`.
-6. Run `validate_project.py --strict` and open the PR.
+4. Add a routing entry to `SKILL.md` so the agent can discover it.
+5. Add at least one evaluation case in `evals/evals.json`.
+6. Run `python3 scripts/validate_project.py --strict` and open the PR.
 
 The full step-by-step walkthrough with examples is in
 `docs/contribution-guide.md`.

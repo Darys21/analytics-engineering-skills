@@ -51,6 +51,7 @@ analytics-engineering-skills/
 └── docs/                   # Architecture, workflows reference, contribution guide
     ├── architecture.md
     ├── workflows.md
+    ├── roadmap-workflows.md
     ├── contribution-guide.md
     └── design-principles.md
 ```
@@ -69,7 +70,16 @@ analytics-engineering-skills/
   - No LLM API keys are required to run the scripts in `scripts/` — they are
     fully deterministic.
 
-### Standard Install
+### Install with the Skills CLI
+
+The repository root is the skill package (`SKILL.md` sits at the root), so
+it installs directly with the Skills CLI:
+
+```bash
+npx skills add Darys21/analytics-engineering-skills
+```
+
+### Standard Install (clone)
 
 ```bash
 # 1. Clone the repository.

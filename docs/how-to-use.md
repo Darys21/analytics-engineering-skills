@@ -42,7 +42,15 @@ If the problem is ambiguous at the business layer, the skill intentionally route
 
 ## 3 Installation
 
-Install by cloning into a folder referenced by your agent skill loader. Verify by running `py scripts/validate_project.py --strict`.
+The repository root is the skill package (`SKILL.md` sits at the root).
+Install it with the Skills CLI:
+
+```bash
+npx skills add Darys21/analytics-engineering-skills
+```
+
+Or install by cloning into a folder referenced by your agent skill loader.
+Verify by running `py scripts/validate_project.py --strict`.
 
 Concrete steps:
 

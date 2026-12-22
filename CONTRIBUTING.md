@@ -84,7 +84,7 @@ ask first — this repository deliberately keeps layers separate.
 Workflows are composable procedural recipes under `workflows/`.
 
 1. Pick a **kebab-case** filename: `workflows/<task-name>.md`, e.g.
-   `workflows/onboard-source-system.md`.
+   `workflows/data-quality.md`.
 2. Copy the structural sections from an existing workflow (e.g.
    `workflows/business-analysis.md`). Every workflow must include:
    - **Purpose** — one sentence, what this workflow is for.

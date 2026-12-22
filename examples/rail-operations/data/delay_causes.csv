@@ -1,0 +1,7 @@
+cause_code,cause_label
+NONE,No delay cause recorded
+INFRA,Infrastructure / track works
+TRACTION,Locomotive or traction failure
+SIGNAL,Signalling incident
+WEATHER,Weather conditions
+CREW,Crew availability

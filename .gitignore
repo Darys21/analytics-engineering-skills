@@ -93,6 +93,7 @@ data/processed/
 *.csv
 !templates/*.csv
 !scripts/**/sample*.csv
+!examples/**/data/*.csv
 *.parquet
 *.tsv
 

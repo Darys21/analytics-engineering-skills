@@ -1,0 +1,9 @@
+locomotive_id,traction_type,home_depot
+ENG-101,diesel,Port-Azur depot
+ENG-102,diesel,Port-Azur depot
+ENG-103,electric,Valmont depot
+ENG-104,electric,Valmont depot
+ENG-105,diesel,Montferrat depot
+ENG-106,hybrid,Montferrat depot
+ENG-107,electric,Cap-Lumiere depot
+ENG-108,hybrid,Cap-Lumiere depot

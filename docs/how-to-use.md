@@ -70,7 +70,12 @@ py -m pip install -r requirements.txt
 
 # 3. Verify the repo is internally consistent
 py scripts/validate_project.py --strict
+
+# 4. Run the executable example (synthetic data, exact reconciliation)
+py examples/rail-operations/run_example.py
 ```
+
+For a worked end-to-end case (quarantine, star schema, KPIs, reconciliation), see [examples/rail-operations/README.md](../examples/rail-operations/README.md).
 
 The `SKILL.md` manifest sits at the repository root. Point your TRAE-style agent loader at this folder — the loader reads the YAML frontmatter and registers the skill under `name: analytics-engineering-skills`. Runtime deps are intentionally minimal: `requirements.txt` ships a single optional pinned dep (`PyYAML>=6.0`); the core validators still run entirely on Python 3.9+ stdlib. Optional extras (`pandas`, `pyarrow`) unlock the richer Parquet / stats modes of `quality_check.py` only and degrade to stdlib CSV + basic stats if absent.
 
